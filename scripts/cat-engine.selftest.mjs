@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const result = spawnSync(
   'npx',
   ['tsx', '-e', `
@@ -18,7 +18,7 @@ import {
   probabilityCorrect,
   scoreCatAnswer,
   selectNextItem,
-} from './backend/src/lib/catEngine.ts';
+} from './src/lib/catEngine.ts';
 
 assert.ok(probabilityCorrect(0, 0) > 0.49 && probabilityCorrect(0, 0) < 0.51);
 assert.ok(probabilityCorrect(2, 0) > 0.8);

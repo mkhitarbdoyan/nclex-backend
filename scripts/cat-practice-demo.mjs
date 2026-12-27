@@ -3,7 +3,7 @@
  * Offline CAT practice prototype against the JSON question bank (no DB required).
  * Simulates a learner who answers correctly when P(correct) > 0.55 given true ability.
  *
- * Usage: node backend/scripts/cat-practice-demo.mjs [--ability 0.4] [--min 15] [--max 40]
+ * Usage: node scripts/cat-practice-demo.mjs [--ability 0.4] [--min 15] [--max 40]
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,8 +11,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, '../..');
-const DATA = path.join(ROOT, 'backend/prisma/data');
+const ROOT = path.resolve(__dirname, '..');
+const DATA = path.join(ROOT, 'prisma/data');
 
 // Load compiled-free TS via tsx register if available; else inline minimal engine copy.
 const require = createRequire(import.meta.url);
@@ -22,10 +22,10 @@ async function loadEngine() {
     // Prefer tsx runtime path
     const { register } = await import('tsx/esm/api');
     register();
-    return import(pathToFileURL(path.join(ROOT, 'backend/src/lib/catEngine.ts')).href);
+    return import(pathToFileURL(path.join(ROOT, 'src/lib/catEngine.ts')).href);
   } catch {
     // Fallback: dynamic import through tsx CLI is expected; inline minimal re-export fail message
-    throw new Error('Run with: npx tsx backend/scripts/cat-practice-demo.mjs');
+    throw new Error('Run with: npx tsx scripts/cat-practice-demo.mjs');
   }
 }
 
@@ -62,7 +62,7 @@ const pool = loadPool();
 console.log(`CAT demo pool size: ${pool.length}`);
 
 const engine = await import(
-  pathToFileURL(path.join(ROOT, 'backend/scripts/cat-engine-standalone.mjs')).href
+  pathToFileURL(path.join(ROOT, 'scripts/cat-engine-standalone.mjs')).href
 ).catch(() => null);
 
 if (!engine) {

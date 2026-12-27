@@ -14,9 +14,10 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, '../..');
-const OUT = path.join(ROOT, 'backend/prisma/data');
-const MOBILE = path.join(ROOT, 'nclex-rn-prep/data/bank');
+const ROOT = path.resolve(__dirname, '..');
+const OUT = path.join(ROOT, 'prisma/data');
+// Optional: set NCLEX_APP_BANK_DIR to also mirror batches into the mobile app repo.
+const MOBILE = process.env.NCLEX_APP_BANK_DIR || null;
 const BATCH = 500;
 const JACCARD = 0.88;
 const OPENRN_TARGET = 1500;
@@ -1055,7 +1056,7 @@ function generateStream({
 
 function writeSeries(prefix, items) {
   // remove old series files
-  for (const dir of [OUT, MOBILE]) {
+  for (const dir of MOBILE ? [OUT, MOBILE] : [OUT]) {
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
     for (const f of fs.readdirSync(dir).filter((x) => x.startsWith(`${prefix}-batch-`) && x.endsWith('.json'))) {
       fs.unlinkSync(path.join(dir, f));
@@ -1066,10 +1067,12 @@ function writeSeries(prefix, items) {
     const slice = items.slice(b * BATCH, (b + 1) * BATCH);
     const name = `${prefix}-batch-${b + 1}.json`;
     fs.writeFileSync(path.join(OUT, name), JSON.stringify(slice));
-    fs.writeFileSync(
-      path.join(MOBILE, name),
-      JSON.stringify(slice.map((q) => ({ ...q, system: mapSystemApi(q.system) })))
-    );
+    if (MOBILE) {
+      fs.writeFileSync(
+        path.join(MOBILE, name),
+        JSON.stringify(slice.map((q) => ({ ...q, system: mapSystemApi(q.system) })))
+      );
+    }
     batchFiles.push({ name, count: slice.length });
   }
   return batchFiles;

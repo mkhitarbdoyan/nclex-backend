@@ -11,9 +11,10 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, '../..');
-const OUT = path.join(ROOT, 'backend/prisma/data');
-const MOBILE = path.join(ROOT, 'nclex-rn-prep/data/bank');
+const ROOT = path.resolve(__dirname, '..');
+const OUT = path.join(ROOT, 'prisma/data');
+// Optional: set NCLEX_APP_BANK_DIR to also mirror batches into the mobile app repo.
+const MOBILE = process.env.NCLEX_APP_BANK_DIR || null;
 const BATCH_SIZE = 500;
 /** Soft quality ceiling: beyond this, file size / reviewability degrade. */
 const HARD_CAP = 10000;
@@ -765,9 +766,9 @@ function loadExisting() {
 
 function writeAllBatches(allItems) {
   fs.mkdirSync(OUT, { recursive: true });
-  fs.mkdirSync(MOBILE, { recursive: true });
+  if (MOBILE) fs.mkdirSync(MOBILE, { recursive: true });
   // remove old batches
-  for (const dir of [OUT, MOBILE]) {
+  for (const dir of MOBILE ? [OUT, MOBILE] : [OUT]) {
     for (const f of fs.readdirSync(dir).filter((x) => /^youtube-ngn-batch-\d+\.json$/.test(x))) {
       fs.unlinkSync(path.join(dir, f));
     }
@@ -777,10 +778,12 @@ function writeAllBatches(allItems) {
     const slice = allItems.slice(b * BATCH_SIZE, (b + 1) * BATCH_SIZE);
     const name = `youtube-ngn-batch-${b + 1}.json`;
     fs.writeFileSync(path.join(OUT, name), JSON.stringify(slice));
-    fs.writeFileSync(
-      path.join(MOBILE, name),
-      JSON.stringify(slice.map((q) => ({ ...q, system: mapSystemApi(q.system) })))
-    );
+    if (MOBILE) {
+      fs.writeFileSync(
+        path.join(MOBILE, name),
+        JSON.stringify(slice.map((q) => ({ ...q, system: mapSystemApi(q.system) })))
+      );
+    }
     batchFiles.push({ name, count: slice.length, batch: b + 1 });
   }
   return batchFiles;

@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, '../..');
+const ROOT = path.resolve(__dirname, '..');
 const TARGET = 1500;
 const BATCH_SIZE = 500;
 
@@ -747,10 +747,11 @@ function main() {
   }
 
   // Write batches of 500
-  const outDir = path.join(ROOT, 'backend/prisma/data');
+  const outDir = path.join(ROOT, 'prisma/data');
   fs.mkdirSync(outDir, { recursive: true });
-  const mobileDir = path.join(ROOT, 'nclex-rn-prep/data/bank');
-  fs.mkdirSync(mobileDir, { recursive: true });
+  // Optional: set NCLEX_APP_BANK_DIR to also mirror batches into the mobile app repo.
+  const mobileDir = process.env.NCLEX_APP_BANK_DIR || null;
+  if (mobileDir) fs.mkdirSync(mobileDir, { recursive: true });
 
   const batchFiles = [];
   for (let b = 0; b < Math.ceil(items.length / BATCH_SIZE); b++) {
@@ -758,13 +759,15 @@ function main() {
     const backendName = `youtube-ngn-batch-${b + 1}.json`;
     const mobileName = `youtube-ngn-batch-${b + 1}.json`;
     const backendPath = path.join(outDir, backendName);
-    const mobilePath = path.join(mobileDir, mobileName);
     fs.writeFileSync(backendPath, JSON.stringify(slice, null, 0));
-    const mobileSlice = slice.map((q) => ({
-      ...q,
-      system: mapSystemApi(q.system),
-    }));
-    fs.writeFileSync(mobilePath, JSON.stringify(mobileSlice, null, 0));
+    if (mobileDir) {
+      const mobilePath = path.join(mobileDir, mobileName);
+      const mobileSlice = slice.map((q) => ({
+        ...q,
+        system: mapSystemApi(q.system),
+      }));
+      fs.writeFileSync(mobilePath, JSON.stringify(mobileSlice, null, 0));
+    }
     batchFiles.push({ backendName, mobileName, count: slice.length, batch: b + 1 });
   }
 

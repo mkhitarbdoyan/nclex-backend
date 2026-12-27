@@ -1,12 +1,12 @@
 # Deploy NCLEX RN Prep API — Render (free) + Neon Postgres (free)
 
-Step-by-step checklist for hosting the Express + Prisma backend in `backend/` on **Render’s free Web Service** with a **Neon free Postgres** database. No application code changes are required for this path.
+Step-by-step checklist for hosting this Express + Prisma backend on **Render’s free Web Service** with a **Neon free Postgres** database. No application code changes are required for this path.
 
 ---
 
 ## Prerequisites
 
-- GitHub repo with `backend/` on `master` (includes Prisma migrations)
+- This GitHub repo (`nclex-backend`) on `master` (includes Prisma migrations)
 - Accounts: [Neon](https://neon.tech), [Render](https://render.com), optional [Google AI Studio](https://aistudio.google.com/apikey) for `GEMINI_API_KEY`
 - Local Node 20+ (to run migrations/seed against Neon from your machine)
 
@@ -210,7 +210,7 @@ curl https://YOUR-SERVICE.onrender.com/api/questions
 
 ## Related local scripts (reference)
 
-From `backend/package.json`:
+From `package.json`:
 
 | Script | Use |
 | --- | --- |

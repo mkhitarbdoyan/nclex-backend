@@ -18,7 +18,7 @@ Express + TypeScript + Prisma/Postgres API for the NCLEX RN Prep Expo app.
 **Docker (recommended):**
 
 ```bash
-cd backend
+cd nclex-backend
 docker compose up -d
 ```
 
@@ -27,7 +27,7 @@ docker compose up -d
 ### 2. Env + migrate + seed
 
 ```bash
-cd backend
+cd nclex-backend
 cp .env.example .env
 # set JWT_SECRET, Google OAuth keys, and optionally GEMINI_API_KEY
 npm install
